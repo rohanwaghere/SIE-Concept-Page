@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SIE Exam — Memory Map</title>
+<style>
+  :root{
+    --navy-950:#0B1F3A; --navy-900:#102a4c; --navy-800:#16365e;
+    --paper:#F7F4EC; --gold:#D4AF5A; --gold-soft:#e9cf94;
+    --serif:"Iowan Old Style","Georgia",serif; --sans:-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--navy-950);color:var(--paper);font-family:var(--sans);padding:20px;}
+  .wrap{max-width:760px;margin:0 auto;}
+  h1{font-family:var(--serif);font-size:26px;margin:6px 0 4px;}
+  p.sub{color:#aab4c6;font-size:14px;margin:0 0 22px;line-height:1.5;}
+  .root-pill{display:inline-block;padding:8px 18px;border-radius:20px;background:var(--navy-800);
+    border:1px solid var(--gold); font-weight:700; margin-bottom:18px;}
+  .domain{border-radius:12px;background:var(--navy-800);border:1px solid rgba(212,175,90,0.18);margin-bottom:14px;overflow:hidden;}
+  .dhead{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;user-select:none;}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .dname{font-family:var(--serif);font-size:16px;flex:1;}
+  .dweight{font-size:12px;color:var(--gold-soft);font-family:monospace;}
+  .chev{font-size:14px;color:var(--gold);transition:transform .15s;margin-left:4px;display:inline-block;}
+  .dbody{padding:0 16px 16px;}
+  .subname{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#9aa5ba;margin:14px 0 7px;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{display:inline-block;padding:6px 10px;border-radius:8px;background:var(--navy-900);
+    border:1px solid rgba(212,175,90,0.25);color:var(--paper);font-size:12.5px;cursor:pointer;}
+  .chip.active{background:var(--gold);color:var(--navy-950);border-color:var(--gold);font-weight:600;}
+  .detail{
+    display:none; margin-top:8px; padding:12px 14px; background:var(--navy-950);
+    border:1px solid rgba(212,175,90,0.3); border-left:3px solid var(--gold); border-radius:8px;
+    font-size:13px; line-height:1.6; color:#dbe2ee;
+  }
+  .detail.open{display:block;}
+  .detail .term{display:block;font-family:var(--serif);font-size:14.5px;color:var(--gold-soft);margin-bottom:5px;}
+  .legend{font-size:12px;color:#8c96ab;margin-top:24px;line-height:1.6;border-top:1px solid rgba(255,255,255,0.08);padding-top:14px;}
+  @media print{
+    body{background:#fff;color:#111;}
+    .domain{background:#fff;border:1px solid #ccc;}
+    .chip{background:#f3f1e8;color:#111;border-color:#ccc;}
+    .detail{display:block !important;background:#fafaf5;color:#111;border-color:#ccc;}
+    .dname{color:#111;} .dweight{color:#555;} .legend{color:#555;}
+    .dbody{display:block !important;}
+    .chev{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SIE exam — memory map</h1>
+  <p class="sub">Tap any term below to expand its full explanation. Tap a domain header to collapse/expand a whole section. Works fully offline once saved — no internet connection needed.</p>
+  <div style="text-align:center;"><span class="root-pill">SIE exam</span></div>
+  <div id="map"></div>
+  <div class="legend">
+    Weight percentages reflect FINRA's approximate distribution of the 75 scored questions across these four domains. Use them to prioritize study time — Products &amp; Their Risks and Regulatory Framework carry the most weight.
+    <br><br>To print or save as PDF: use your browser's Print function — every explanation prints expanded automatically.
+  </div>
+</div>
+
+<script>
+const DOMAINS = [
+  {
+    name: "Regulatory framework", weight: "~32%", color: "#9b87f5",
+    groups: [
+      { name: "Regulators, laws & rules", chips: [
+        ["SEC vs FINRA", "The SEC is a federal government agency created by the Securities Exchange Act of 1934, with ultimate authority over U.S. securities markets. FINRA is a self-regulatory organization (SRO) — not a government body — that writes and enforces detailed rules for broker-dealers and their representatives, operating under SEC oversight."],
+        ["Securities Act '33", "Often called the 'paper act' or 'truth in securities' law. It governs the primary market — the original issuance of new securities — by requiring issuers to register offerings with the SEC and provide a prospectus disclosing material facts. Its goal is full and fair disclosure, not guaranteeing the investment is good."],
+        ["Exchange Act '34", "Created the SEC and governs the secondary market — trading between investors after a security has been issued. It also requires registration of broker-dealers and exchanges, and prohibits market manipulation, such as wash trades and matched orders."],
+        ["Investment Co Act '40", "Regulates investment companies, including mutual funds, closed-end funds, and UITs. It sets rules around registration, structure, and disclosure to protect investors who pool money into professionally managed portfolios."],
+        ["Investment Advisers Act '40", "Requires registration of individuals or firms that provide investment advice for compensation as a regular business. This is distinct from broker-dealer registration, although some firms and individuals are dual-registered as both."],
+        ["MSRB", "The Municipal Securities Rulemaking Board writes rules specifically for the municipal securities market (think city and state bonds). It doesn't enforce its own rules directly against broker-dealers — that enforcement role falls to FINRA and other regulators."],
+        ["Blue sky laws", "The nickname for state-level securities laws (most based on the Uniform Securities Act), designed to protect investors from fraudulent offerings within that state. They operate alongside, not instead of, federal securities law."],
+        ["Form U4 / U5", "Form U4 is filed to register an individual as a representative with FINRA, disclosing background and history. Form U5 is filed when that person leaves the industry or a firm — it's the termination notice, and it can include details about why the person left."],
+        ["Form BD / ADV", "Form BD is the Uniform Application for Broker-Dealer Registration, filed by firms (not individuals) to register as a broker-dealer. Form ADV is the registration and ongoing disclosure document filed by investment advisers, detailing fees, conflicts, and business practices for clients to review."],
+        ["SIPC coverage", "The Securities Investor Protection Corporation protects customers if their brokerage firm fails and assets go missing — up to $500,000 per customer, of which no more than $250,000 can be cash. Crucially, SIPC does NOT protect against investment losses from a stock or bond simply declining in value."],
+        ["Net capital rule", "SEC Rule 15c3-1 requires broker-dealers to maintain a minimum level of liquid net capital, helping ensure they have enough on hand to meet obligations to customers and creditors even in stressed conditions."],
+        ["Customer protection rule", "SEC Rule 15c3-3 requires firms to segregate and safeguard customer cash and fully paid securities from the firm's own assets, so customer property stays protected even if the firm runs into financial trouble."],
+        ["Reg BI obligations", "Regulation Best Interest sets the standard of conduct for broker-dealers recommending transactions to retail customers, built on four obligations: Disclosure (be upfront about conflicts), Care (act diligently in the customer's best interest), Conflict of Interest (identify and address conflicts), and Compliance (maintain policies supporting all of this)."],
+        ["CE: Regulatory & Firm Element", "The Regulatory Element is FINRA-mandated computer-based training required periodically based on a rep's registration anniversary. The Firm Element is each member firm's own ongoing annual training plan, tailored to that firm's specific business and products."],
+        ["NASAA", "The North American Securities Administrators Association represents state (and provincial) securities regulators. It's the organization behind the Uniform Securities Act, the model law most states base their 'blue sky' statutes on."],
+        ["Federal covered securities", "Securities like those listed on national exchanges, or shares of registered investment companies, are exempt from state-level registration requirements — though state antifraud rules still apply to them."],
+        ["Regulation D / private placements", "Reg D lets companies raise capital through private placements sold to a limited group of investors, without the cost and delay of a full public registration. It's commonly paired with sales to accredited investors."],
+        ["Accredited investor", "Generally defined by meeting specified net worth or income thresholds (or certain professional criteria), which qualifies someone to participate in private placements and other offerings not open to the general public."],
+        ["CRD", "The Central Registration Depository is the database storing licensing, employment history, and disciplinary records for broker-dealers and their representatives across the industry."],
+        ["FINRA BrokerCheck", "A free public tool that lets anyone look up the professional background, registration history, and disciplinary record of a broker or brokerage firm before deciding whether to work with them."],
+        ["Statutory disqualification", "Certain events — such as specified criminal convictions or regulatory bars — can statutorily disqualify an individual from being registered in the securities industry at all."],
+        ["Commercial paper exemption", "Short-term corporate debt with a maturity of 270 days or less generally qualifies for an exemption from the registration requirements of the Securities Act of 1933."],
+        ["Regulation A", "Provides a simplified, scaled-down 'mini' public offering process with reduced disclosure requirements, letting smaller companies raise capital publicly without a full registration statement."],
+        ["Telephone Consumer Protection Act", "Restricts unsolicited telemarketing calls and underlies the do-not-call framework that limits how firms can cold-call prospective customers."],
+        ["Prospectus", "The core disclosure document required for most public securities offerings, detailing material facts, risks, and terms so investors can make an informed decision — required under the Securities Act of 1933."],
+        ["Cooling-off period", "The roughly 20-day window between when an issuer files its registration statement with the SEC and when the offering can actually become effective, giving the SEC time to review it."],
+        ["Trust Indenture Act of 1939", "Requires most public corporate bond offerings above a certain size to include a formal trust indenture and an independent trustee, protecting bondholders' interests over the life of the bond."],
+        ["SEC oversight of FINRA", "As an SRO, FINRA doesn't operate independently — its proposed rule changes must be filed with, and are subject to approval by, the SEC before they can take effect."]
+      ]}
+    ]
+  },
+  {
+    name: "Capital markets", weight: "~12%", color: "#5dcaa5",
+    groups: [
+      { name: "Market structure & issuance", chips: [
+        ["Primary vs secondary market", "In the primary market, an issuer sells new securities directly and receives the proceeds (e.g., an IPO). In the secondary market, investors trade existing securities among themselves — the issuer isn't a party to the transaction and doesn't receive any proceeds."],
+        ["IPO & follow-on offerings", "An Initial Public Offering (IPO) is a company's first sale of stock to the public. A follow-on (secondary) offering happens later, when the already-public company or a large holder sells additional shares to raise more capital or reduce a position."],
+        ["Auction vs dealer markets", "Exchanges like the NYSE traditionally function as auction markets, matching competing buy and sell orders directly. Nasdaq traditionally operates more like a dealer market, where competing market makers quote bid and ask prices and facilitate trades from their own inventory."],
+        ["Market capitalization", "Calculated as shares outstanding multiplied by the current market price per share, market cap reflects a company's total market value and is commonly used to classify companies as small-, mid-, or large-cap."],
+        ["Settlement cycle (T+1)", "Most stock and corporate bond trades settle one business day after the trade date (T+1) — meaning the buyer must pay and the seller must deliver securities by then. This cycle also underlies how ex-dividend dates get determined."],
+        ["Beta", "A measure of a stock's volatility relative to the overall market. A beta of 1 tends to move with the market; above 1 suggests more volatility than the market, below 1 suggests less."],
+        ["Round lot vs odd lot", "A round lot is the standard trading unit — typically 100 shares. An odd lot is any amount smaller than that, which can sometimes carry slightly different execution handling or costs."],
+        ["Tender offer & proxy", "A tender offer is a direct offer to shareholders to buy their shares, often at a premium, frequently used in takeover attempts. A proxy lets a shareholder authorize someone else to vote their shares when they can't attend a meeting."],
+        ["Treasury stock", "Shares a company has repurchased and holds itself rather than retiring — treasury stock carries no voting rights and receives no dividends while held."],
+        ["Authorized/issued/outstanding shares", "Authorized shares is the maximum a company's charter permits it to issue. Issued shares is how many have actually been sold. Outstanding shares is issued shares minus any held as treasury stock."]
+      ]},
+      { name: "Economic factors", chips: [
+        ["Federal Reserve & monetary policy", "The Fed influences the economy through tools like the federal funds rate, reserve requirements, and open market operations — raising rates to cool inflation, lowering them to stimulate growth."],
+        ["Fiscal policy", "Government decisions about taxation and spending, used to influence economic activity — distinct from monetary policy, which is the Fed's tool, not the government's."],
+        ["Yield curve", "A chart plotting interest rates across different bond maturities at a point in time. A normal curve slopes upward (longer maturities yield more); an inverted curve, where short-term rates exceed long-term, is often watched as a recession signal."],
+        ["Business cycle phases", "The economy moves through recurring phases — expansion, peak, contraction (recession), and trough — and different sectors/stock types tend to perform differently depending on where the cycle stands."],
+        ["Inflation (CPI)", "The Consumer Price Index measures the average change in prices paid by consumers over time, used as the primary gauge of inflation and a key input into Fed policy decisions."],
+        ["GDP", "Gross Domestic Product measures the total value of goods and services produced in an economy, and is the broadest standard measure of economic growth (or contraction)."]
+      ]}
+    ]
+  },
+  {
+    name: "Products & their risks", weight: "~33%", color: "#f0997b",
+    groups: [
+      { name: "Equity securities", chips: [
+        ["Common vs preferred", "Common stock typically carries voting rights and unlimited upside, but is paid last in a liquidation. Preferred stock generally has no voting rights but gets paid dividends and liquidation proceeds before common shareholders — a trade-off of growth potential for priority and stability."],
+        ["Cumulative preferred", "With cumulative preferred stock, any dividend the company skips doesn't disappear — it accumulates as a liability that must be paid before common shareholders get anything. Non-cumulative preferred has no such protection; a skipped dividend is simply gone."],
+        ["Convertible preferred", "Gives the holder the option to exchange preferred shares for a fixed number of common shares. This offers some downside protection (preferred-style dividends and priority) with potential upside if the common stock performs well."],
+        ["Rights vs warrants", "Both let holders buy stock at a set price, but rights are short-term (weeks) and issued to existing shareholders to prevent dilution when new shares are issued. Warrants are long-term (often years), usually attached to a bond or preferred stock offering as a sweetener to make the deal more attractive."],
+        ["Ex-dividend date", "The cutoff date that determines who gets the next dividend. If you buy on or after the ex-date, you do NOT get the upcoming dividend — the seller keeps that right. This date is set based on the trade settlement cycle relative to the company's record date."],
+        ["Stock splits", "A forward split (e.g., 2-for-1) increases the number of shares and proportionally lowers the price per share — the company's total market value doesn't change. A reverse split does the opposite, consolidating shares and raising the price per share, often to avoid delisting from an exchange."],
+        ["ADRs & currency risk", "ADRs let U.S. investors buy shares of foreign companies in U.S. dollars, traded on U.S. exchanges. The key added risk compared to a similar U.S. stock is currency risk — if the foreign currency weakens against the dollar, that can reduce returns even if the underlying stock performs well locally."],
+        ["Growth/income/defensive/cyclical", "Growth stocks reinvest earnings for expansion rather than paying dividends. Income stocks pay high, steady dividends. Defensive stocks (utilities, staples) hold up relatively well in downturns. Cyclical stocks (autos, travel) rise and fall with the broader economy."],
+        ["Stock dividend", "Paid in additional shares rather than cash. It dilutes the per-share price proportionally, since there are now more shares representing the same overall company value."],
+        ["Preferred dividend calculation", "A preferred stock's annual dividend is its stated rate multiplied by par value — e.g., a 6% rate on $100 par pays $6 per share per year, regardless of the stock's current market price."],
+        ["Adjustable, callable & participating preferred", "Adjustable-rate preferred ties its dividend to a benchmark rate instead of a fixed amount. Callable preferred lets the issuer redeem shares at a set price after a call date (often when rates fall). Participating preferred may pay an extra dividend on top of its stated rate if the company performs well."],
+        ["Preemptive rights & voting", "Preemptive rights let existing shareholders buy new shares first, protecting against dilution. Statutory voting allows one vote per share per open board seat; cumulative voting lets a shareholder concentrate all their votes on fewer candidates, helping minority shareholders gain board seats."],
+        ["Record date", "The date a company uses to determine which shareholders of record are entitled to a declared dividend — distinct from, and set before, the ex-dividend date."],
+        ["Stock buybacks & EPS", "When a company repurchases its own shares, it reduces shares outstanding, which can boost earnings per share even if total net income doesn't change."],
+        ["Dividend payout ratio & book value", "The dividend payout ratio shows what percentage of earnings is distributed as dividends versus retained. Book value per share is (total assets minus total liabilities) divided by shares outstanding — a measure of accounting net worth per share."],
+        ["When-issued trading", "Trading that occurs before a new security (e.g., after a stock split or new issue announcement) has actually been formally distributed to holders."]
+      ]},
+      { name: "Debt securities", chips: [
+        ["Price/yield inverse relationship", "This is one of the most tested concepts on the SIE: bond prices and yields move inversely. When interest rates rise, existing bond prices fall (since new bonds offer better rates), and vice versa. A bond trading above par is at a 'premium' (lower yield); below par is a 'discount' (higher yield)."],
+        ["Nominal, current, YTM, YTC", "Nominal yield is just the stated coupon rate. Current yield divides annual interest by the current market price. Yield to maturity (YTM) factors in price changes to maturity for a fuller picture of total return. Yield to call (YTC) assumes early redemption at the call date instead of holding to maturity."],
+        ["GO vs revenue bonds", "GO bonds are backed by the issuer's taxing power — broad and generally considered safer. Revenue bonds are repaid only from the income generated by a specific project (like a toll road or stadium), so they depend on that project's success."],
+        ["Treasury bills/notes/bonds", "T-bills: 1 year or less, sold at a discount with no coupon. T-notes: 2 to 10 years. T-bonds: more than 10 years, up to 30. All are backed by the U.S. government and considered essentially free of default risk."],
+        ["Credit ratings", "Agencies like Moody's and S&P rate bonds based on default risk — the issuer's ability to pay interest and principal on time. Investment grade (roughly BBB-/Baa3 and above) is considered relatively safe; anything below is 'high yield' or 'junk,' carrying more default risk in exchange for higher potential yield."],
+        ["Call & reinvestment risk", "Call risk: an issuer redeems a bond early, usually when rates have fallen, cutting off your higher coupon. Reinvestment risk follows naturally — you're then forced to reinvest that money at lower prevailing rates. Both are bigger concerns for higher-coupon, callable bonds in a falling-rate environment."],
+        ["Secured vs unsecured debt", "Mortgage bonds and other secured debt are backed by specific collateral, giving bondholders a claim on assets if the issuer defaults. Debentures are unsecured, relying only on the issuer's general creditworthiness. Subordinated debentures rank even lower in priority if things go wrong."],
+        ["Muni tax-exempt interest", "Interest on most municipal bonds is exempt from federal income tax, and often from state tax too if you live in the issuing state ('double tax-exempt'). This is why investors compare munis using 'taxable equivalent yield' — to see what a taxable bond would need to yield to match the muni's after-tax benefit."],
+        ["Bond par value & price quotes", "Corporate bonds conventionally have a $1,000 par value, and prices are quoted as a percentage of par — a quote of '98' means 98% of $1,000, or $980."],
+        ["Duration", "A measure of a bond's price sensitivity to interest rate changes. Longer-maturity, lower-coupon bonds generally have higher duration, meaning more price volatility for a given rate move."],
+        ["Convertible bonds", "Give the holder the right to exchange the bond for a fixed number of the issuer's common shares, combining bond-like income with potential equity upside."],
+        ["Mortgage bonds vs debentures", "Mortgage bonds are secured by a lien on real property or other specific collateral. Debentures are unsecured, relying only on the issuer's general creditworthiness. Subordinated debentures rank even lower in priority if the issuer defaults."],
+        ["Series EE savings bonds", "Non-marketable government bonds purchased and redeemed directly through the Treasury — they can't be traded in the secondary market like T-notes or T-bonds."],
+        ["TIPS", "Treasury Inflation-Protected Securities adjust their principal value based on changes in the CPI, protecting purchasing power from inflation over the life of the bond."],
+        ["Agency bonds & GNMA", "Agency securities (like those from Fannie Mae or Freddie Mac) are issued by government-sponsored enterprises. GNMA (Ginnie Mae) is unique among them — its securities carry the full faith and credit guarantee of the U.S. government."],
+        ["Mortgage-backed securities", "Securities backed by pools of mortgages, passing through principal and interest payments to investors as homeowners pay their loans."],
+        ["Industrial development & moral obligation bonds", "Industrial development bonds are revenue bonds backed by lease payments from the corporation using the financed facility. Moral obligation bonds carry a non-binding pledge that the state may help support repayment — not a legal guarantee."],
+        ["Bond indenture & sinking fund", "The indenture is the legal contract spelling out a bond's terms and the issuer's obligations to bondholders. A sinking fund provision has the issuer set aside money over time to help retire the bonds, reducing default risk."],
+        ["Commercial paper", "Short-term, unsecured corporate debt maturing in 270 days or less, exempt from full SEC registration and commonly used by corporations for short-term financing needs."]
+      ]},
+      { name: "Packaged products", chips: [
+        ["Open-end vs closed-end", "Open-end funds (most mutual funds) continuously issue and redeem shares at NAV — there's no fixed share count. Closed-end funds issue a fixed number of shares in an IPO, then trade on an exchange like a stock, where the market price can drift above (premium) or below (discount) NAV based on supply and demand."],
+        ["NAV calculation", "Net Asset Value per share = (Total Assets minus Total Liabilities) divided by Shares Outstanding. This is the core value used to price mutual fund purchases and redemptions once daily."],
+        ["Share classes A/B/C", "Class A: pays a front-end load at purchase, lower ongoing fees — best for long-term holders who can use breakpoints. Class B: back-end load (declining over time) and higher ongoing fees, often converting to A shares eventually. Class C: level annual load, no conversion — simpler but can cost more over a long holding period."],
+        ["Breakpoints & ROA", "Breakpoints reduce the sales charge percentage as investment size increases. The right of accumulation lets an investor combine the value of existing holdings with a new purchase to qualify for a better breakpoint. A letter of intent locks in breakpoint pricing now, based on a commitment to invest a target amount within about 13 months."],
+        ["ETFs vs mutual funds", "ETFs trade all day on an exchange at fluctuating market prices, like a stock, and use an in-kind creation/redemption process through 'authorized participants' to keep their price close to NAV. Mutual funds are priced once per day at NAV, with purchases/redemptions transacted directly with the fund."],
+        ["Fixed vs variable annuities", "In a fixed annuity, the insurance company bears the investment risk and guarantees a set rate of return. In a variable annuity, the contract owner bears the investment risk — the payout depends on how the separate account investments perform, which means it can go up or down."],
+        ["REITs", "Real Estate Investment Trusts pool investor capital into real estate or mortgages and must distribute most of their taxable income to shareholders to maintain favorable tax treatment. Equity REITs own and operate properties (rental income); mortgage REITs hold mortgage debt (interest income)."],
+        ["DPPs", "Direct Participation Programs, such as limited partnerships, pass income, deductions, and losses directly through to investors, avoiding the double taxation that corporations face. They typically offer less liquidity than mutual funds or ETFs."],
+        ["12b-1 fees & expense ratio", "12b-1 fees are an ongoing annual charge deducted from fund assets to cover marketing and distribution costs. The expense ratio captures all annual fund operating costs (including 12b-1 fees) as a percentage of net assets."],
+        ["Sales charge cap & prospectus delivery", "FINRA caps mutual fund sales charges at 8.5% of the offering price, though most funds charge less. A prospectus must be delivered in connection with a mutual fund sale, disclosing key fund details."],
+        ["No-load & index funds", "A no-load fund charges no sales charge (though it can still have ongoing expenses). An index fund passively tracks a benchmark rather than relying on active stock-picking, typically resulting in lower fees."],
+        ["Exchange privilege & dollar-cost averaging", "An exchange privilege lets investors move money between funds in the same family without a new sales charge. Dollar-cost averaging means investing a fixed amount on a regular schedule, regardless of price, which smooths out the average purchase cost over time."],
+        ["Hedge funds", "Typically limited to accredited or qualified investors and subject to lighter regulation than mutual funds, often pursuing more flexible or aggressive strategies."],
+        ["Annuitization & exclusion ratio", "Annuitization converts an annuity's accumulated value into a stream of periodic payments. The exclusion ratio determines what portion of each payment is a tax-free return of principal versus taxable earnings."],
+        ["Annuity death benefit & 1035 exchange", "Most annuities guarantee the beneficiary receives at least the amount invested if the annuitant dies during accumulation. A 1035 exchange allows a tax-free swap between similar annuity or life insurance contracts."],
+        ["Variable & universal life insurance", "Variable life insurance ties cash value to the performance of an underlying separate account, with a minimum guaranteed death benefit. Universal life is a flexible-premium permanent policy, letting the owner adjust premiums and death benefit within limits."],
+        ["ETF creation/redemption & ETNs", "ETF shares are created and redeemed in large blocks by 'authorized participants' exchanging baskets of securities, keeping the ETF's market price close to NAV. An ETN, by contrast, is an unsecured debt obligation tracking an index — carrying the issuer's credit risk rather than holding actual securities."],
+        ["Target-date & fund-of-funds", "Target-date funds automatically shift to a more conservative allocation as a target (often retirement) date approaches. A fund of funds invests in shares of other mutual funds or ETFs rather than individual securities directly."]
+      ]},
+      { name: "Options", chips: [
+        ["Calls vs puts", "A call gives the holder the right to BUY the underlying at the strike price — calls gain value as the stock rises. A put gives the holder the right to SELL at the strike price — puts gain value as the stock falls. Remember: 'Calls up, puts down.'"],
+        ["Buyer vs writer risk", "Option buyers can never lose more than the premium they paid — that's their max loss, full stop. Option writers (sellers) take on the obligation side: a naked (uncovered) call writer faces theoretically unlimited risk if the stock keeps rising, since they must deliver shares at the strike price no matter how high the market price goes."],
+        ["Intrinsic vs time value", "Intrinsic value is the 'in the money' amount — it only exists if exercising the option right now would be profitable. Time value is everything else in the premium, reflecting the chance the option becomes more valuable before expiration. Time value decays as expiration approaches (time decay)."],
+        ["ITM / ATM / OTM", "For a call: in the money means market price is above the strike price. For a put: in the money means market price is below the strike price. At the money means market price is roughly equal to the strike. Out of the money is the opposite of in the money — and has zero intrinsic value."],
+        ["Covered call vs naked call", "A covered call means the writer already owns the underlying stock, so if assigned, they simply deliver shares they already hold — risk is limited to giving up upside above the strike. A naked call means the writer doesn't own the stock, so if assigned, they'd have to buy shares at the (potentially much higher) market price to deliver them — unlimited risk."],
+        ["Protective put", "Buying a put against stock you already own acts like insurance — it sets a floor on how much you can lose if the stock drops, in exchange for paying a premium. It's a classic hedging strategy, as opposed to a speculative one."],
+        ["Straddles & spreads", "A long straddle (buying a call and put at the same strike/expiration) profits from a big price move in either direction. A short straddle (selling both) profits if the stock stays flat, but carries significant risk if it moves sharply either way. Spreads (buying one option and selling another at a different strike) cap both risk and reward, making them more conservative strategies."],
+        ["Role of the OCC", "The Options Clearing Corporation is the entity that actually issues and guarantees every listed option contract in the U.S. It standardizes contracts and acts as the counterparty to every trade, which is what makes it safe to trade options without worrying about the other side of the trade defaulting."],
+        ["Cash-secured put", "Selling a put while holding enough cash to buy the stock if assigned — a way to potentially acquire a stock at a target price while collecting premium income in the meantime."],
+        ["Bull call & bear put spreads", "A bull call spread (buy a lower-strike call, sell a higher-strike call) profits from a moderate rise in price. A bear put spread (buy a higher-strike put, sell a lower-strike put) profits from a moderate decline. Both cap risk and reward."],
+        ["Debit vs credit spread", "A debit spread means you pay net premium to establish the position (the bought leg costs more than the sold leg). A credit spread means you receive net premium (the sold leg brings in more than the bought leg costs)."],
+        ["Standard contract size", "A standard listed equity option contract conventionally represents 100 shares of the underlying stock."],
+        ["American vs European style", "American-style options can be exercised any time up to and including expiration. European-style options can only be exercised at expiration itself."],
+        ["Exercise & assignment", "Exercise is when the option holder uses their right to buy or sell the underlying. Assignment is what happens to the writer — they're now obligated to fulfill the contract's terms."],
+        ["Index options & LEAPS", "Index options settle in cash rather than physical delivery, since delivering a whole basket of stocks isn't practical. LEAPS are long-term options with expirations extending up to roughly three years."],
+        ["Options Disclosure Document", "Firms must provide the ODD, explaining the characteristics and risks of standardized options, before or at the time a customer is approved for options trading."],
+        ["Volatility, delta & theta", "Higher implied volatility in the underlying tends to increase option premiums. Delta measures an option's price sensitivity to a $1 move in the underlying. Theta measures how much value erodes simply from the passage of time."],
+        ["Hedging vs speculation", "Investors use options to hedge — protecting an existing position against an adverse price move — or to speculate, using the leverage options provide to control more shares' worth of exposure with less capital."]
+      ]},
+      { name: "Retirement & taxation", chips: [
+        ["Traditional vs Roth IRA", "Traditional IRA: contributions may be tax-deductible now (pre-tax), but withdrawals in retirement are taxed as ordinary income. Roth IRA: contributions are after-tax, but qualified withdrawals in retirement — including all the growth — are completely tax-free. Roths also aren't subject to RMDs during the original owner's lifetime, unlike Traditional IRAs."],
+        ["RMDs", "Once you reach a certain age, the IRS requires you to start withdrawing (and paying tax on) a minimum amount each year from Traditional IRAs and most employer plans — the government wants its tax revenue eventually, since contributions were tax-deferred. Roth IRAs are the major exception during the original owner's life."],
+        ["Defined benefit vs contribution", "Defined benefit (like a classic pension) promises a specific payout, and the employer bears the investment risk to fund that promise. Defined contribution (like a 401(k)) only defines how much goes IN — the eventual payout depends entirely on contributions and investment performance, so the employee bears the risk."],
+        ["Early withdrawal penalty", "Taking money out of a Traditional IRA before age 59½ typically triggers ordinary income tax PLUS a 10% penalty, unless a specific exception applies (like certain medical expenses, first-time home purchase up to a limit, or disability)."],
+        ["Capital gains holding period", "Hold an asset one year or less, and any gain is taxed as ordinary income (short-term). Hold it more than one year, and the gain qualifies for typically lower long-term capital gains rates. This one-year line is a frequently tested detail."],
+        ["Wash sale rule", "If you sell a security at a loss and buy back a 'substantially identical' security within 30 days before or after the sale, the IRS disallows the loss for tax purposes that year. Instead of disappearing, the disallowed loss gets added to the cost basis of the replacement shares — so it's deferred, not lost. Example: sell at a $2,000 loss, buy back within 30 days, and that $2,000 gets added to your new cost basis instead of being deductible now."],
+        ["Direct vs indirect rollover", "A direct (trustee-to-trustee) rollover moves funds straight from one custodian to another with no tax withholding. An indirect rollover sends the money to you first — triggering mandatory 20% withholding from employer plans — and you then have 60 days to redeposit the full original amount (including the withheld portion, out of pocket) or owe tax and possibly penalties on the shortfall."],
+        ["Step-up in basis", "When you inherit a security, your cost basis usually 'steps up' to its market value on the date of the original owner's death — not what they originally paid. This can significantly reduce (or eliminate) taxable gain if you sell shortly after inheriting."],
+        ["IRA contribution deadline", "Contributions for a given tax year can generally be made up until that year's tax filing deadline (not including extensions), not just by December 31."],
+        ["SEP & SIMPLE IRAs", "A SEP IRA is generally used by self-employed individuals and small business owners, funded by employer contributions only. A SIMPLE IRA allows both employee salary deferrals and employer contributions, also aimed at small businesses."],
+        ["403(b) & 457 plans", "403(b) plans are tax-advantaged retirement plans for employees of public schools and certain nonprofits. 457 plans are deferred compensation plans typically available to state and local government employees."],
+        ["Vesting", "An employee's nonforfeitable right to employer retirement plan contributions, often earned gradually over time according to the plan's vesting schedule."],
+        ["Coverdell ESA & 529 plans", "A Coverdell ESA allows tax-advantaged saving for qualified education expenses. A 529 plan offers similar tax-advantaged growth, with earnings tax-deferred and qualified withdrawals federally tax-free."],
+        ["UGMA/UTMA accounts", "Custodial accounts holding an irrevocable gift to a minor, managed by a custodian until the minor reaches the age of majority — the assets legally belong to the minor."],
+        ["Cost basis & loss carryforward", "Cost basis is the original value used to calculate gain or loss on a sale. Capital losses exceeding the annual deduction limit against ordinary income can be carried forward to offset gains or income in future tax years."],
+        ["Estate, inheritance & gift tax", "Federal estate tax may apply at death; some states separately impose inheritance taxes on heirs. The annual gift tax exclusion lets individuals give a set amount per recipient each year without triggering gift tax."],
+        ["QDRO", "A Qualified Domestic Relations Order is a court order used to divide qualified retirement plan assets between spouses as part of a divorce or legal separation."],
+        ["Excess contribution penalty", "Contributing more than the annual IRA limit, if not corrected, triggers a 6% excise tax on the excess amount for every year it remains in the account."],
+        ["Spousal IRA & solo 401(k)", "A spousal IRA lets a non-working or lower-earning spouse contribute based on the working spouse's income. A solo/individual 401(k) is designed for self-employed individuals with no full-time employees other than a spouse."],
+        ["Tax-deferred vs tax-free growth", "Tax-deferred growth (Traditional accounts) means earnings aren't taxed until withdrawn. Tax-free growth (Roth accounts) means qualified earnings are never taxed, even at withdrawal."],
+        ["PBGC", "The Pension Benefit Guaranty Corporation insures benefits under most private-sector defined benefit pension plans, acting as a backstop if a sponsoring employer can't meet its obligations."]
+      ]}
+    ]
+  },
+  {
+    name: "Trading, accounts & prohibited activities", weight: "~23%", color: "#ed93b1",
+    groups: [
+      { name: "Customer accounts & trading", chips: [
+        ["Market vs limit orders", "A market order prioritizes speed — it executes immediately at whatever the best available price is. A limit order prioritizes price — it only executes at a specified price or better, but there's no guarantee it executes at all if the market never reaches that level."],
+        ["Stop orders", "A stop order isn't an order to trade at a specific price — it's a trigger. A buy stop sits above the market and converts to a market order if the price rises to that level. A sell stop sits below the market and triggers a market order if the price falls to that level — both commonly used to limit losses."],
+        ["Cash vs margin account", "A cash account requires full payment for every purchase — no borrowing. A margin account lets you borrow part of the purchase price from the broker-dealer, using your securities as collateral, subject to Regulation T's 50% initial margin requirement and FINRA's 25% maintenance requirement."],
+        ["Reg T & maintenance margin", "Regulation T sets the initial margin requirement at 50% of the purchase price for most equity securities — meaning you can borrow up to half the cost. FINRA's maintenance margin requirement (generally 25% of market value) is the minimum equity you must keep in the account afterward to avoid a margin call."],
+        ["Margin calls", "If the equity in a margin account falls below the maintenance requirement (due to a price decline), the firm issues a margin call demanding more cash or securities to bring the account back into compliance. Failing to meet a margin call can result in the firm liquidating positions."],
+        ["Short selling", "Selling stock you've borrowed (not own), hoping to buy it back later at a lower price to return to the lender and pocket the difference. The risk is theoretically unlimited, since a stock's price can rise indefinitely, unlike a long position where the max loss is the amount invested."],
+        ["JTWROS vs JTIC", "JTWROS (joint tenants with rights of survivorship): a deceased owner's share automatically passes to the surviving owner(s). JTIC (joint tenants in common): a deceased owner's share passes to their estate instead. This distinction matters a lot for estate planning and is commonly tested."],
+        ["Discretionary accounts", "A discretionary account lets a representative make trading decisions (what, how much, which security) without checking with the customer for each trade — but this requires written authorization from the customer in advance, plus the account must be approved and reviewed by a principal."],
+        ["Day order vs GTC", "A day order expires automatically at the end of that trading session if not executed. A good-til-canceled (GTC) order stays active until executed or canceled, subject to firm policy."],
+        ["AON, FOK & IOC orders", "All-or-none requires the full order to be filled eventually, or not at all. Fill-or-kill requires immediate full execution or cancellation. Immediate-or-cancel allows partial immediate execution, canceling whatever's left unfilled."],
+        ["Individual, joint, trust & custodial accounts", "Individual accounts have one owner with sole trading authority. Trust accounts are managed by a trustee per the trust agreement. Custodial (UGMA/UTMA) accounts are managed by a custodian for a minor until they reach the age of majority."],
+        ["Power of attorney", "Grants a third party authority to act on a customer's behalf. A limited POA often allows trading only; a full POA can include the ability to withdraw funds as well."],
+        ["New account form & CIP", "The new account form gathers required Know-Your-Customer information when opening an account. The Customer Identification Program, required under the USA PATRIOT Act, requires firms to verify a customer's identity at account opening."],
+        ["Trade confirmation & account statements", "A confirmation discloses key trade details (price, quantity, capacity) after each transaction. Account statements summarizing holdings and activity must be sent at least quarterly if there's been activity, often more frequently for active accounts."],
+        ["Numbered accounts & wrap programs", "Numbered (code-named) accounts are permitted as long as the firm keeps documentation identifying the true owner on file. Wrap fee programs bundle advisory services and transaction costs into a single asset-based fee."],
+        ["Best execution & payment for order flow", "Best execution requires a firm to seek the most favorable terms reasonably available for a customer's order — not just the lowest cost. Payment for order flow is compensation a firm may receive for routing orders to particular market makers, and it must be disclosed."],
+        ["Third market trading", "Exchange-listed securities being traded over-the-counter by broker-dealers who aren't members of that exchange."]
+      ]},
+      { name: "Prohibited activities & ethics", chips: [
+        ["Suitability (3 types)", "Reasonable-basis suitability: the rep must understand the product well enough to believe it could be suitable for at least some investors. Customer-specific suitability: the recommendation must fit this particular customer's profile. Quantitative suitability: even individually suitable trades can become a violation in the aggregate if there are too many of them, given the customer's profile."],
+        ["Churning", "Churning specifically refers to excessive trading driven by the rep's interest in generating commissions rather than the customer's interest — it's a more serious, intent-based violation, closely related to quantitative suitability concerns."],
+        ["Insider trading & tippees", "Trading on material nonpublic information is prohibited — and that liability doesn't stop with the insider. A 'tippee' who receives a tip and trades on it can also be held liable, even if they aren't an employee of the company."],
+        ["Front running", "Placing a trade ahead of a known, pending large customer order — using advance knowledge of that order — to profit from the price move the big order is likely to cause. This abuses a position of trust and access to order flow information."],
+        ["Wash trades & matched orders", "Wash trades (simultaneous buy/sell by the same party, no real ownership change) and matched orders (coordinated trades between colluding parties) both create a false, misleading appearance of trading activity or price movement — both are prohibited market manipulation tactics."],
+        ["Reg BI: 4 obligations", "Disclosure: be upfront about the relationship and conflicts. Care: use diligence and act in the customer's best interest. Conflict of Interest: identify and address conflicts through firm policy. Compliance: maintain policies and procedures that support all of the above."],
+        ["Agency vs principal", "When a firm acts as agent (broker), it's facilitating a trade between two other parties and charges a commission. When it acts as principal (dealer), it's trading from its own inventory and earns money through a markup or markdown instead. This must be disclosed on every trade confirmation."],
+        ["AML & SARs", "Firms must maintain a written Anti-Money Laundering program to detect potentially suspicious transactions. When something suspicious is identified, the firm files a Suspicious Activity Report (SAR) with FinCEN — notably, the customer is never told a SAR was filed."],
+        ["Selling dividends", "Improperly urging a purchase mainly because a dividend is upcoming, without regard to suitability — and often ignoring that the share price adjusts down on the ex-dividend date anyway."],
+        ["Breakpoint sale & spinning", "A breakpoint sale improperly sells mutual fund shares just below a breakpoint to earn a higher commission, denying the customer a discount they'd otherwise get. Spinning is allocating hot IPO shares to executives or favored clients in exchange for business."],
+        ["Painting the tape & backing away", "Painting the tape involves colluding trades among related parties to create a false appearance of activity. Backing away is a market maker failing to honor its own published quote when a customer tries to trade at that price."],
+        ["Unauthorized trading & mismarking tickets", "Unauthorized trading means executing trades without the customer's approval or valid discretionary authority. Mismarking order tickets (e.g., marking unsolicited as solicited) misrepresents the true nature of a transaction in the firm's records."],
+        ["Guaranteeing against loss", "Promising to cover or make up a customer's investment losses is strictly prohibited — no one can guarantee market performance."],
+        ["Outside business activities & selling away", "Outside business activities must be disclosed to and approved by the employing firm. 'Selling away' refers to engaging in private securities transactions that haven't been disclosed to or approved by the firm — a serious violation."],
+        ["Borrowing from customers & gift limits", "Borrowing from (or lending to) customers is generally prohibited except under narrow conditions. FINRA also limits the value of gifts a representative can give a customer in a year, to prevent improper influence."],
+        ["Communications & recordkeeping rules", "All public communications, including social media and advertising, must be fair, balanced, and not misleading. Firms must also retain books and records for specified minimum periods to support regulatory oversight."],
+        ["Markup & markdown", "When acting as principal (dealer), a firm earns revenue through a markup (on sales from its own inventory) or a markdown (on purchases into its own inventory), rather than a commission."],
+        ["Information barriers & Reg FD", "Information barriers ('Chinese walls') separate departments like investment banking and trading to prevent misuse of confidential information. Regulation FD prevents issuers from selectively disclosing material information to favored analysts or investors without making it public."]
+      ]}
+    ]
+  }
+];
+
+const root = document.getElementById("map");
+DOMAINS.forEach((d, di) => {
+  const card = document.createElement("div");
+  card.className = "domain";
+  card.style.borderLeft = "3px solid " + d.color;
+
+  const head = document.createElement("div");
+  head.className = "dhead";
+  head.innerHTML = `<span class="dot" style="background:${d.color}"></span><span class="dname">${d.name}</span><span class="dweight">${d.weight}</span><span class="chev">&#9656;</span>`;
+
+  const body = document.createElement("div");
+  body.className = "dbody";
+
+  d.groups.forEach((g, gi) => {
+    const gname = document.createElement("div");
+    gname.className = "subname";
+    gname.textContent = g.name;
+    body.appendChild(gname);
+
+    const chips = document.createElement("div");
+    chips.className = "chips";
+
+    const detailBox = document.createElement("div");
+    detailBox.className = "detail";
+
+    g.chips.forEach(([label, text], ci) => {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = label;
+      chip.onclick = () => {
+        const isActive = chip.classList.contains("active");
+        chips.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        if (isActive) {
+          detailBox.classList.remove("open");
+        } else {
+          chip.classList.add("active");
+          detailBox.innerHTML = `<span class="term">${label}</span>${text}`;
+          detailBox.classList.add("open");
+        }
+      };
+      chips.appendChild(chip);
+    });
+
+    body.appendChild(chips);
+    body.appendChild(detailBox);
+  });
+
+  head.onclick = () => {
+    const open = body.style.display !== "none";
+    body.style.display = open ? "none" : "block";
+    head.querySelector(".chev").style.transform = open ? "rotate(0deg)" : "rotate(90deg)";
+  };
+
+  card.appendChild(head);
+  card.appendChild(body);
+  root.appendChild(card);
+});
+</script>
+</body>
+</html>
